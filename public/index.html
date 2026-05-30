@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>2D Platformer Engine</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Courier New', monospace;
+      color: #e0e0e0;
+    }
+    #hud {
+      display: flex;
+      gap: 30px;
+      padding: 10px 20px;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid #333;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      width: 800px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #hud span { font-size: 14px; letter-spacing: 1px; }
+    #score-display { color: #f0c040; }
+    #lives-display { color: #e05555; }
+    #health-display { color: #50e050; }
+    #level-display { color: #6090ff; }
+    #coins-display { color: #f0a000; }
+
+    #health-bar-wrap {
+      display: flex; align-items: center; gap: 6px;
+    }
+    #health-bar-bg {
+      width: 80px; height: 10px;
+      background: #333; border-radius: 3px; overflow: hidden;
+    }
+    #health-bar {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, #50e050, #80ff80);
+      transition: width 0.2s;
+    }
+    canvas {
+      border: 2px solid #333;
+      display: block;
+    }
+    #controls {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #666;
+      letter-spacing: 1px;
+    }
+    #start-screen {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: rgba(0,0,0,0.85);
+      width: 800px;
+      height: 480px;
+      border: 2px solid #333;
+    }
+    #start-screen h1 {
+      font-size: 36px;
+      color: #f0c040;
+      letter-spacing: 4px;
+      text-shadow: 0 0 20px #f0c04088;
+    }
+    #start-screen p { color: #aaa; font-size: 13px; letter-spacing: 2px; }
+    #start-btn {
+      padding: 12px 36px;
+      background: #f0c040;
+      color: #000;
+      border: none;
+      font-family: 'Courier New', monospace;
+      font-size: 16px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    #start-btn:hover { background: #ffe070; transform: scale(1.04); }
+    #game-over-screen, #win-screen, #level-clear-screen {
+      position: absolute;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: rgba(0,0,0,0.88);
+      width: 800px;
+      height: 480px;
+      border: 2px solid #333;
+    }
+    #game-over-screen h2 { color: #e05555; font-size: 40px; letter-spacing: 4px; }
+    #win-screen h2 { color: #f0c040; font-size: 36px; letter-spacing: 4px; }
+    #level-clear-screen h2 { color: #6090ff; font-size: 36px; letter-spacing: 4px; }
+    .screen-score { color: #aaa; font-size: 15px; letter-spacing: 2px; }
+    .restart-btn {
+      padding: 10px 30px;
+      background: #333;
+      color: #e0e0e0;
+      border: 1px solid #555;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.2s;
+    }
+    .restart-btn:hover { background: #555; }
+    #wrapper { position: relative; }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <span id="level-display">LEVEL: 1</span>
+    <span id="score-display">SCORE: 0</span>
+    <span id="coins-display">COINS: 0</span>
+    <div id="health-bar-wrap">
+      <span id="health-display">HP</span>
+      <div id="health-bar-bg"><div id="health-bar"></div></div>
+    </div>
+    <span id="lives-display">LIVES: 3</span>
+  </div>
+  <div id="wrapper">
+    <canvas id="gameCanvas" width="800" height="480"></canvas>
+    <div id="start-screen">
+      <h1>PLATFORMER</h1>
+      <p>ARROW KEYS / WASD to move &nbsp;|&nbsp; UP / W / SPACE to jump</p>
+      <p>Collect coins, defeat enemies, reach the flag!</p>
+      <button id="start-btn">CLICK TO START</button>
+    </div>
+    <div id="game-over-screen">
+      <h2>GAME OVER</h2>
+      <p class="screen-score" id="go-score"></p>
+      <button class="restart-btn" id="go-restart">PLAY AGAIN</button>
+    </div>
+    <div id="win-screen">
+      <h2>YOU WIN!</h2>
+      <p class="screen-score" id="win-score"></p>
+      <button class="restart-btn" id="win-restart">PLAY AGAIN</button>
+    </div>
+    <div id="level-clear-screen">
+      <h2 id="lc-title">LEVEL CLEAR</h2>
+      <p class="screen-score" id="lc-score"></p>
+      <button class="restart-btn" id="lc-next">NEXT LEVEL</button>
+    </div>
+  </div>
+  <div id="controls">ARROW KEYS / WASD — MOVE &nbsp;|&nbsp; UP / W / SPACE — JUMP &nbsp;|&nbsp; DOUBLE JUMP allowed</div>
+
+  <script src="game.js"></script>
+</body>
+</html>

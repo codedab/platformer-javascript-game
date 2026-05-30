@@ -1,0 +1,11 @@
+{
+  "name": "2d-platformer-engine",
+  "version": "1.0.0",
+  "description": "Milestone I — 2D Platformer Engine with HTML5 Canvas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["game", "platformer", "canvas", "javascript"],
+  "license": "MIT"
+}
